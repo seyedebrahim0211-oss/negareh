@@ -1,3 +1,4 @@
+import 'render/template_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -204,18 +205,6 @@ class _HomePageState extends State<HomePage> {
             Navigator.push(context, MaterialPageRoute(builder: (_) => EditorPage(template: t, gradient: t.preview)));
           }
         },
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(colors: t.preview, begin: Alignment.topRight, end: Alignment.bottomLeft),
-          ),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.all(8),
-          child: Text(
-            t.name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, shadows: [Shadow(blurRadius: 8)]),
-          ),
-        ),
+        child: TemplatePreview(t),
       );
 }

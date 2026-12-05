@@ -18,23 +18,6 @@ List<String> get _naskh => ['Amiri', 'ScheherazadeNew', 'Mirza'];
 List<String> get _nastaliq => ['NotoNastaliqUrdu', 'Gulzar', 'ArefRuqaa'];
 
 final templates = <TemplateDef>[
-  // 1 — «دختر کوچک من»: brush handwriting, navy + crimson heart & underline
-  TemplateDef('little', 'دختر کوچک من', const [Color(0xFFE9C46A), Color(0xFF2A9D8F)], () {
-    const navy = Color(0xFF1E2A5A), red = Color(0xFFD7263D);
-    return [
-      TextLayer(
-          text: 'دختر کوچک من',
-          font: FontRegistry.pick(_hand),
-          size: .115,
-          bold: true,
-          color: navy,
-          pos: const Offset(.55, .3),
-          rotation: -.08),
-      IconLayer(iconId: 'heart_sketch', color: red, stroke: 4, size: .15, pos: const Offset(.17, .27)),
-      IconLayer(iconId: 'underline', color: red, size: .6, pos: const Offset(.5, .375), rotation: -.05),
-    ];
-  }, preset: 'gold'),
-
   // 2 — «قرب به خدا»: mountain line-art, brown text from the earth tones
   TemplateDef('qurb', 'قرب به خدا', const [Color(0xFFD9D9D9), Color(0xFFC2A27C)], () {
     const brown = Color(0xFF4A3424);
@@ -157,4 +140,31 @@ final templates = <TemplateDef>[
           pos: const Offset(.5, .39)),
     ];
   }),
+  for (final entry in const [
+    ('birthday', 'تولد', 'جهان با آمدنت زیباتر شد', 'star8'),
+    ('anniversary', 'سالگرد', 'یک سال دیگر کنار تو', 'hearts_two'),
+    ('yalda', 'یلدا', 'بلندترین شب هم به صبح می‌رسد', 'moon'),
+    ('nowruz', 'نوروز', 'بهار از همین پنجره آغاز می‌شود', 'sun'),
+    ('muharram', 'محرم', 'السلام علیک یا اباعبدالله', 'div_dome'),
+    ('thanks', 'سپاس', 'از مهر تو ممنونم', 'heart_sketch'),
+    ('welcome', 'خوش‌آمد', 'به جمع ما خوش آمدید', 'rays'),
+    ('congrats', 'تبریک', 'این پیروزی مبارکت باشد', 'star8'),
+    ('hope', 'امید', 'هنوز هزار صبح در راه است', 'sun'),
+    ('mountain', 'کوهستان', 'آرامش در سکوت قله‌هاست', 'mountains'),
+    ('travel', 'سفر', 'قصه از همین جاده شروع شد', 'mountains'),
+    ('memory', 'خاطره', 'این لحظه را نگه دار', 'corner'),
+    ('friend', 'دوستی', 'خوشحالم که هستی', 'heart_sketch'),
+    ('moonlight', 'مهتاب', 'ماه از لابه‌لای ابرها پیداست', 'moon'),
+    ('quote2', 'نقل‌قول', 'هر روز فرصتی برای آغاز است', 'quote'),
+    ('eid', 'عید', 'عیدتان سرشار از شادی', 'star8'),
+    ('prayer', 'نیایش', 'دلم را به نور خود روشن کن', 'div_dome'),
+    ('quiet', 'سکوت', 'کمی آرام‌تر', 'div_dots'),
+    ('sunrise', 'سپیده', 'صبح از راه رسید', 'sun'),
+    ('couplet', 'قاب شعر', 'بنی‌آدم اعضای یکدیگرند', 'corner'),
+  ])
+    TemplateDef(entry.$1, entry.$2, const [Color(0xff233b48), Color(0xff473857)], () => [
+      IconLayer(iconId: entry.$4, color: const Color(0xffffd89b), size: .21, pos: const Offset(.5, .35)),
+      TextLayer(text: entry.$3, font: FontRegistry.pick(entry.$1 == 'couplet' ? _nastaliq : _hand),
+        size: .075, color: Colors.white, pos: const Offset(.5, .55)),
+    ]),
 ];

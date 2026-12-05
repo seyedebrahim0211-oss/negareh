@@ -51,7 +51,7 @@ class _EditorCanvasState extends State<EditorCanvas> {
         child: w,
       );
     }
-    return ClipRect(child: w);
+    return RepaintBoundary(child: ClipRect(child: w));
   }
 
   @override
@@ -171,12 +171,12 @@ class _EditorCanvasState extends State<EditorCanvas> {
                     l.scale = (_startScale * s.scale).clamp(.15, 8);
                     var r = _startRot + s.rotation;
                     // snap to straight angles
-                    for (final a in [0.0, 1.5708, -1.5708, 3.14159, -3.14159]) {
+                    for (final a in [0.0, .785398, -.785398, 2.356194, -2.356194, 1.5708, -1.5708, 3.14159, -3.14159]) {
                       if ((r - a).abs() < .05) r = a;
                     }
                     l.rotation = r;
                   }
-                  c.update();
+                  setState(() {});
                 },
           onScaleEnd: (_) {
             _guideV = _guideH = false;

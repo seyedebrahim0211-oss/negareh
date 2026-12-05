@@ -211,7 +211,7 @@ class _EditorPageState extends State<EditorPage> {
     }
     if (c.doc.layers.isEmpty) {
       final scene = c.scene;
-      final t = c.newText(scene != null && scene.moods.containsKey('child') ? 'دختر کوچک من' : 'زندگی زیباست');
+      final t = c.newText(scene != null && scene.moods.containsKey('child') ? 'یک لحظه‌ی شیرین' : 'زندگی زیباست');
       c.addLayer(t);
     }
     c.magic();

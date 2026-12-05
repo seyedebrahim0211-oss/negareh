@@ -82,6 +82,7 @@ class EditorController extends ChangeNotifier {
     doc.imageW = frame.image.width;
     doc.imageH = frame.image.height;
     frame.image.dispose();
+    codec.dispose();
     if (!keepCutout) {
       doc.subjectCutout = null;
       doc.textBehindSubject = false;
