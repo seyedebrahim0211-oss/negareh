@@ -84,6 +84,6 @@ jobs:
         run: |
           MSG=$(git log -1 --pretty=%B)
           gh release create "v1.0.$BUILD_NUMBER" dist/*.apk \
-            --title "Ù†Ú¯Ø§Ø±Ù‡ 1.0.$BUILD_NUMBER" \
+            --title "نگاره 1.0.$BUILD_NUMBER" \
             --notes "$MSG" \
             --latest
