@@ -51,6 +51,18 @@ get "$RK/tanha-font/master/dist/Tanha.ttf"              assets/fonts/Tanha-Regul
 get "$RK/parastoo-font/master/dist/Parastoo.ttf"        assets/fonts/Parastoo-Regular.ttf
 get "$RK/gandom-font/master/dist/Gandom.ttf"            assets/fonts/Gandom-Regular.ttf
 
+FARID=https://raw.githubusercontent.com/TDCMC/Farid/4336d8e057975be034cec5f9cee91c0573875638
+get "$FARID/ttf/Farid.ttf" assets/fonts/Farid.ttf
+get "$FARID/OFL.txt" assets/fonts/OFL-Farid.txt
+test -s assets/fonts/Farid.ttf && test -s assets/fonts/OFL-Farid.txt || exit 1
+
+for spec in arefruqaaink/ArefRuqaaInk-Regular.ttf qahiri/Qahiri-Regular.ttf; do
+  family=${spec%/*}
+  get "$GF/$spec" "assets/fonts/${spec##*/}"
+  get "$GF/$family/OFL.txt" "assets/fonts/OFL-$family.txt"
+  test -s "assets/fonts/${spec##*/}" && test -s "assets/fonts/OFL-$family.txt" || exit 1
+done
+
 cat > assets/fonts/fonts.json <<'JSON'
 {
   "Vazirmatn":        {"label": "وزیرمتن",   "cat": "ساده"},
@@ -63,6 +75,9 @@ cat > assets/fonts/fonts.json <<'JSON'
   "Rakkas":           {"label": "رقاص",      "cat": "تیتر"},
   "Lemonada":         {"label": "لیموناد",   "cat": "تیتر"},
   "ElMessiri":        {"label": "مسیری",     "cat": "تیتر"},
+  "Farid":            {"label": "دست‌خط فرید", "cat": "دست‌نویس"},
+  "ArefRuqaaInk":     {"label": "رقعهٔ مرکبی", "cat": "دست‌نویس"},
+  "Qahiri":          {"label": "قاهری", "cat": "تزئینی"},
   "ArefRuqaa":        {"label": "رقعه",      "cat": "دست‌نویس"},
   "Marhey":           {"label": "مرحی",      "cat": "دست‌نویس"},
   "Vibes":            {"label": "وایبز",     "cat": "دست‌نویس"},

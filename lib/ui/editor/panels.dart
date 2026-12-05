@@ -1,3 +1,4 @@
+import '../render/template_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -205,17 +206,7 @@ class TemplatesPanel extends StatelessWidget {
             child: Container(
               width: 80,
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: LinearGradient(colors: t.preview, begin: Alignment.topRight, end: Alignment.bottomLeft),
-              ),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.all(6),
-              child: Text(
-                t.name,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold, shadows: [Shadow(blurRadius: 6)]),
-              ),
+              child: TemplatePreview(t, image: c.doc.image, aspect: c.doc.aspect),
             ),
           ),
       ]),

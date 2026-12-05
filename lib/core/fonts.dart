@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
 
 class FontInfo {
@@ -50,13 +51,20 @@ class FontRegistry {
       }
     } catch (_) {}
 
-    final futures = <Future<void>>[];
+    final deferred = <Future<void> Function()>[];
     for (final entry in grouped.entries) {
+      Future<void> load() async {
       final loader = FontLoader(entry.key);
       for (final a in entry.value) {
         loader.addFont(rootBundle.load(a));
       }
-      futures.add(loader.load().catchError((_) {}));
+      await loader.load();
+      }
+      if (entry.key == uiFont) {
+        await load();
+      } else {
+        deferred.add(load);
+      }
       final m = meta[entry.key] as Map<String, dynamic>?;
       fonts.add(FontInfo(
         entry.key,
@@ -65,7 +73,7 @@ class FontRegistry {
       ));
       if (entry.key == uiFont) _hasUiFont = true;
     }
-    await Future.wait(futures);
+
 
     // keep the order of fonts.json (curated), unknown ones at the end
     final order = meta.keys.toList();
@@ -74,7 +82,12 @@ class FontRegistry {
       return (ia < 0 ? 999 : ia).compareTo(ib < 0 ? 999 : ib);
     });
 
-    await _loadUserFonts();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      for (final load in deferred) {
+        try { await load(); } catch (_) {}
+      }
+      await _loadUserFonts();
+    });
   }
 
   static Future<Directory> _userDir() async {

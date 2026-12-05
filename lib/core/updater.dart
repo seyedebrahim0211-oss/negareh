@@ -57,12 +57,19 @@ class Updater {
       final total = res.contentLength ?? u.size;
       var got = 0;
       final sink = f.openWrite();
-      await for (final c in res.stream) {
+      try {
+      await for (final c in res.stream.timeout(const Duration(seconds: 45))) {
         sink.add(c);
         got += c.length;
         if (total > 0) onProgress(got / total);
       }
-      await sink.close();
+      } finally {
+        await sink.close();
+      }
+      if (got == 0 || (u.size > 0 && got != u.size)) {
+        await f.delete();
+        throw const FormatException();
+      }
       return f;
     } finally {
       client.close();
@@ -70,7 +77,8 @@ class Updater {
   }
 
   static Future<void> install(File apk) async {
-    await OpenFilex.open(apk.path, type: 'application/vnd.android.package-archive');
+    final result = await OpenFilex.open(apk.path, type: 'application/vnd.android.package-archive');
+    if (result.type != ResultType.done) throw StateError(result.message);
   }
 
   /// Silent daily check on startup; shows a dialog when there is an update.
@@ -113,12 +121,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       error = null;
     });
     try {
-      final f = await Updater.download(widget.u, (p) => setState(() => progress = p));
+      final f = await Updater.download(widget.u, (p) { if (mounted) setState(() => progress = p); });
       await Updater.install(f);
       if (mounted) Navigator.pop(context);
-    } catch (e) {
+    } catch (_) {
+      if (!mounted) return;
       setState(() {
-        error = 'خطا در دانلود: $e';
+        error = 'دانلود یا باز کردن فایل نصب انجام نشد. اتصال اینترنت و اجازهٔ نصب را بررسی کنید.';
         progress = null;
       });
     }

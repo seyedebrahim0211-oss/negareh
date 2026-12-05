@@ -6,6 +6,7 @@ import '../../core/ai/cloud_ai.dart';
 import '../../core/ai/labeler.dart';
 import '../../core/fonts.dart';
 import '../../core/models.dart';
+import '../../core/persian_text.dart';
 import '../../data/poems.dart';
 import '../../data/presets.dart';
 import '../render/layer_views.dart';
@@ -105,6 +106,22 @@ class _TextSheetState extends State<TextSheet> with SingleTickerProviderStateMix
         ),
         onChanged: (v) => _set(() => l.setText(v)),
       ),
+      Wrap(spacing: 8, children: [
+        ActionChip(label: const Text('اصلاح نگارش فارسی'), onPressed: () {
+          final value = normalizePersian(_tc.text);
+          _tc.text = value;
+          _set(() => l.setText(value));
+        }),
+        if (widget.c.scene?.topMoods.isNotEmpty ?? false)
+          ActionChip(label: const Text('هشتگ از روی عکس'), onPressed: () {
+            final tags = sceneHashtags(widget.c.scene!.topMoods)
+                .where((tag) => !_tc.text.split(RegExp(r'\s+')).contains(tag)).join(' ');
+            if (tags.isEmpty) return;
+            final value = [_tc.text.trimRight(), tags].where((s) => s.isNotEmpty).join('\n');
+            _tc.text = value;
+            _set(() => l.setText(value));
+          }),
+      ]),
       const SizedBox(height: 10),
       Row(children: [
         Expanded(
