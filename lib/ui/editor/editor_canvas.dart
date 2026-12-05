@@ -1,4 +1,5 @@
 import 'dart:ui' as ui;
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -28,6 +29,7 @@ class _EditorCanvasState extends State<EditorCanvas> {
   Offset _startPos = Offset.zero;
   Offset _startFocal = Offset.zero;
   double _startScale = 1, _startRot = 0;
+  Layer? _pinchLayer;
   bool _guideV = false, _guideH = false;
 
   EditorController get c => widget.c;
@@ -70,6 +72,27 @@ class _EditorCanvasState extends State<EditorCanvas> {
             Positioned.fill(
               child: GestureDetector(
                 onTap: () => c.select(null),
+                onScaleStart: (_) => _pinchLayer = null,
+                onScaleUpdate: (gesture) {
+                  final layer = c.selected;
+                  if (gesture.pointerCount < 2 || layer == null || layer.locked) return;
+                  if (_pinchLayer == null) {
+                    c.snapshot();
+                    _pinchLayer = layer;
+                    _startScale = layer.scale;
+                    _startRot = layer.rotation;
+                  }
+                  setState(() {
+                    layer.scale = (_startScale * gesture.scale).clamp(.15, 8);
+                    final angle = _startRot + gesture.rotation;
+                    final snap = (angle / (math.pi / 4)).round() * math.pi / 4;
+                    layer.rotation = (angle - snap).abs() < .05 ? snap : angle;
+                  });
+                },
+                onScaleEnd: (_) {
+                  if (_pinchLayer != null) c.update();
+                  _pinchLayer = null;
+                },
                 child: d.image != null
                     ? _photo(d)
                     : DecoratedBox(
