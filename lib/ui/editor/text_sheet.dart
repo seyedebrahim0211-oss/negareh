@@ -240,7 +240,7 @@ class _TextSheetState extends State<TextSheet> with SingleTickerProviderStateMix
 
   Future<void> _importFont() async {
     final r = await FilePicker.pickFiles(type: FileType.any);
-    final path = r?.files.single.path;
+    final path = (r == null || r.isEmpty) ? null : r.first.path;
     if (path == null) return;
     if (!path.toLowerCase().endsWith('.ttf') && !path.toLowerCase().endsWith('.otf')) {
       if (mounted) toast(context, 'فقط فایل TTF یا OTF');
