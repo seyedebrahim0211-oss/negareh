@@ -1,0 +1,40 @@
+name: Publish AI models
+
+# Mirrors the open-source on-device models into this repo's "models"
+# pre-release so the app downloads them from GitHub (more reachable than
+# Hugging Face in some regions).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download models
+        run: |
+          mkdir -p m && cd m
+          curl -fL --retry 3 -o u2netp.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx
+          curl -fL --retry 3 -o lama_fp32.onnx https://huggingface.co/Carve/LaMa-ONNX/resolve/main/lama_fp32.onnx
+          ls -lh
+      - name: Inspect model inputs
+        run: |
+          pip install -q onnx
+          python3 - <<'PY'
+          import onnx
+          for f in ["m/u2netp.onnx", "m/lama_fp32.onnx"]:
+              g = onnx.load(f, load_external_data=False).graph
+              print(f, "inputs:", [(i.name, [d.dim_value or d.dim_param for d in i.type.tensor_type.shape.dim]) for i in g.input])
+              print(f, "outputs:", [(o.name, [d.dim_value or d.dim_param for d in o.type.tensor_type.shape.dim]) for o in g.output])
+          PY
+      - name: Upload to "models" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view models >/dev/null 2>&1 || \
+            gh release create models --prerelease --title "AI models (on-device)" \
+              --notes "Offline models used by Negareh: U²-Net-p (subject segmentation, Apache-2.0) and LaMa (inpainting / object removal, Apache-2.0)."
+          gh release upload models m/*.onnx --clobber

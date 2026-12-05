@@ -1,0 +1,28 @@
+# Generated in CI by `flutter create`
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
+
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+*.iml
+.idea/
+.vscode/
+
+# Fetched by tool/fetch_assets.sh
+assets/fonts/*.ttf
+assets/fonts/*.otf
+assets/fonts/fonts.json
+assets/models/*.onnx
+
+# Signing secrets — never commit
+*.jks
+*.keystore
+key.properties

@@ -1,0 +1,89 @@
+name: Build & Release APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Fetch fonts & bundled model
+        run: bash tool/fetch_assets.sh
+
+      - name: Generate Android project
+        run: |
+          flutter create --org ir.negareh --project-name negareh --platforms=android .
+          python3 tool/patch_android.py
+
+      - run: flutter pub get
+
+      - name: Launcher icons
+        run: dart run flutter_launcher_icons
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        run: flutter test
+
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.NEGAREH_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.NEGAREH_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/negareh.p12"
+            echo "NEGAREH_KEYSTORE=$RUNNER_TEMP/negareh.p12" >> "$GITHUB_ENV"
+            echo "NEGAREH_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "NEGAREH_KEY_ALIAS=negareh" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secret; using debug key (auto-update will not work across builds)"
+          fi
+
+      - name: Build APK
+        run: |
+          flutter build apk --release \
+            --build-name=1.0.$BUILD_NUMBER --build-number=$BUILD_NUMBER \
+            --target-platform android-arm,android-arm64
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/Negareh-v1.0.$BUILD_NUMBER.apk
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: negareh-apk
+          path: dist/*.apk
+
+      - name: Publish release (auto-update source)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MSG=$(git log -1 --pretty=%B)
+          gh release create "v1.0.$BUILD_NUMBER" dist/*.apk \
+            --title "نگاره 1.0.$BUILD_NUMBER" \
+            --notes "$MSG" \
+            --latest
