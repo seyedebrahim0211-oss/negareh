@@ -12,7 +12,14 @@ if not gradle.exists():
 
 g = gradle.read_text(encoding="utf-8")
 if "NEGAREH_KEYSTORE" not in g:
-    g = re.sub(r"minSdk\s*=\s*[^\n]+", "minSdk = 24", g, count=1)
+    # 64-bit ARM only: drops 32-bit/x86 native libs of plugins (onnxruntime,
+    # ML Kit) which otherwise roughly double the APK size.
+    g = re.sub(
+        r"minSdk\s*=\s*[^\n]+",
+        'minSdk = 24\n        ndk { abiFilters += listOf("arm64-v8a") }',
+        g,
+        count=1,
+    )
     signing = '''
     signingConfigs {
         create("release") {

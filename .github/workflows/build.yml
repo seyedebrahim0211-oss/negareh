@@ -68,7 +68,7 @@ jobs:
         run: |
           flutter build apk --release \
             --build-name=1.0.$BUILD_NUMBER --build-number=$BUILD_NUMBER \
-            --target-platform android-arm,android-arm64
+            --target-platform android-arm64
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk dist/Negareh-v1.0.$BUILD_NUMBER.apk
           ls -lh dist
