@@ -1,6 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 
 import '../../core/ai/cloud_ai.dart';
 import '../../core/ai/labeler.dart';
