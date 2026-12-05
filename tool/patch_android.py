@@ -21,6 +21,12 @@ if "NEGAREH_KEYSTORE" not in g:
         count=1,
     )
     signing = '''
+    packaging {
+        jniLibs {
+            excludes += listOf("lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**", "lib/armeabi/**")
+        }
+    }
+
     signingConfigs {
         create("release") {
             val ks = System.getenv("NEGAREH_KEYSTORE")
