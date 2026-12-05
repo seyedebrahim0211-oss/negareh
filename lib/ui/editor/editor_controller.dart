@@ -76,13 +76,19 @@ class EditorController extends ChangeNotifier {
   }
 
   Future<void> setImage(Uint8List bytes, {bool analyze = true, bool keepCutout = false}) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    final frame = await codec.getNextFrame();
-    doc.image = bytes;
-    doc.imageW = frame.image.width;
-    doc.imageH = frame.image.height;
-    frame.image.dispose();
-    codec.dispose();
+    final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+    try {
+      final metadata = await ui.ImageDescriptor.encoded(buffer);
+      try {
+        doc.image = bytes;
+        doc.imageW = metadata.width;
+        doc.imageH = metadata.height;
+      } finally {
+        metadata.dispose();
+      }
+    } finally {
+      buffer.dispose();
+    }
     if (!keepCutout) {
       doc.subjectCutout = null;
       doc.textBehindSubject = false;
