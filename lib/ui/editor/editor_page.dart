@@ -271,7 +271,7 @@ class _EditorPageState extends State<EditorPage> {
         final dir = await getTemporaryDirectory();
         final f = File('${dir.path}/negareh_${DateTime.now().millisecondsSinceEpoch}.png');
         await f.writeAsBytes(bytes);
-        await Share.shareXFiles([XFile(f.path)]);
+        await SharePlus.instance.share(ShareParams(files: [XFile(f.path)]));
       } else {
         if (!await Gal.hasAccess()) await Gal.requestAccess();
         await Gal.putImageBytes(bytes, name: 'negareh_${DateTime.now().millisecondsSinceEpoch}');

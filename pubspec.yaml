@@ -19,12 +19,12 @@ dependencies:
   path_provider: ^2.1.4
   shared_preferences: ^2.3.2
   http: ^1.2.2
-  package_info_plus: ^8.0.2
+  package_info_plus: ^10.2.2
   open_filex: ^4.5.0
   gal: ^2.3.0
-  share_plus: ^10.0.0
+  share_plus: ^13.3.1
   flutter_colorpicker: ^1.1.0
-  file_picker: ^8.1.2
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:
