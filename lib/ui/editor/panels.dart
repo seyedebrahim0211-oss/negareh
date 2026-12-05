@@ -362,7 +362,7 @@ class SelectionPanel extends StatelessWidget {
               label: 'وسط‌چین',
               onTap: () => c.change(() => l.pos = Offset(.5, l.pos.dy))),
           ToolButton(icon: Icons.rotate_left, label: 'صاف', onTap: () => c.change(() => l.rotation = 0)),
-          ToolButton(icon: Icons.delete_outline, label: 'حذف', color: kCoral, onTap: c.removeSelected),
+          if (!l.locked) ToolButton(icon: Icons.delete_outline, label: 'حذف', color: kCoral, onTap: c.removeSelected),
         ]),
       ),
       ColorStrip(

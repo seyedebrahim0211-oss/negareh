@@ -12,12 +12,14 @@ class EditorCanvas extends StatefulWidget {
   final EditorController c;
   final GlobalKey repaintKey;
   final bool exporting;
+  final ValueChanged<Layer> onLayerActions;
   final void Function(TextLayer) onEditText;
   const EditorCanvas({
     super.key,
     required this.c,
     required this.repaintKey,
     required this.onEditText,
+    required this.onLayerActions,
     this.exporting = false,
   });
 
@@ -167,6 +169,8 @@ class _EditorCanvasState extends State<EditorCanvas> {
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
           onTap: () => c.select(l.id),
+          key: ValueKey(l.id),
+          onLongPress: widget.exporting ? null : () => widget.onLayerActions(l),
           onDoubleTap: () {
             c.select(l.id);
             if (l is TextLayer) widget.onEditText(l);
