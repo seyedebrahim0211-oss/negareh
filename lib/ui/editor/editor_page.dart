@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:gal/gal.dart';
 import 'package:image_picker/image_picker.dart';
@@ -282,6 +283,67 @@ class _EditorPageState extends State<EditorPage> {
     }
   }
 
+  Future<void> _layerActions(Layer layer) async {
+    HapticFeedback.selectionClick();
+    c.select(layer.id);
+    final action = await showModalBottomSheet<String>(
+      context: context, showDragHandle: true, useSafeArea: true,
+      builder: (ctx) => ListView(shrinkWrap: true, children: [
+        ListTile(title: Text(layer is TextLayer ? layer.text : 'آیکون انتخاب‌شده',
+          maxLines: 1, overflow: TextOverflow.ellipsis)),
+        for (final item in [
+          ('copy', Icons.copy_outlined, 'ساخت کپی'),
+          if (!layer.locked) ('center', Icons.center_focus_strong, 'انتقال به مرکز بوم'),
+          ('lock', layer.locked ? Icons.lock_open : Icons.lock_outline,
+            layer.locked ? 'باز کردن قفل' : 'قفل کردن لایه'),
+          if (!layer.locked) ('delete', Icons.delete_outline, 'حذف لایه'),
+        ])
+          ListTile(leading: Icon(item.$2, color: item.$1 == 'delete' ? kCoral : kGold),
+            title: Text(item.$3), onTap: () => Navigator.pop(ctx, item.$1)),
+      ]),
+    );
+    if (!mounted || action == null || c.selected != layer) return;
+    switch (action) {
+      case 'copy': c.duplicateSelected();
+      case 'center': c.change(() => layer.pos = const Offset(.5, .5));
+      case 'lock': c.change(() => layer.locked = !layer.locked);
+      case 'delete':
+        c.removeSelected();
+        toast(context, 'لایه حذف شد. برای بازگرداندن، پیکان واگرد را بزنید.');
+    }
+  }
+
+  Future<void> _photoTools() async {
+    final choice = await showModalBottomSheet<String>(
+      context: context, showDragHandle: true, useSafeArea: true,
+      builder: (ctx) => ListView(shrinkWrap: true, children: [
+        for (final item in [
+          ('pick', Icons.add_photo_alternate_outlined, c.doc.image == null ? 'انتخاب عکس' : 'تعویض عکس'),
+          ('canvas', Icons.crop, 'اندازه و پس‌زمینهٔ بوم'),
+          if (c.doc.image != null) ...[
+            ('filter', Icons.photo_filter, 'فیلترهای عکس'),
+            ('adjust', Icons.tune, 'تنظیم نور و رنگ'),
+            ('eraser', Icons.auto_fix_high, 'پاک‌کن هوشمند'),
+            ('subject', Icons.person_outline, 'ابزارهای سوژه'),
+          ],
+        ])
+          ListTile(leading: Icon(item.$2, color: kGold), title: Text(item.$3),
+            onTap: () => Navigator.pop(ctx, item.$1)),
+      ]),
+    );
+    if (!mounted || choice == null) return;
+    switch (choice) {
+      case 'pick': await _pickPhoto();
+      case 'eraser': await _openEraser();
+      case 'subject': await _subjectTools();
+      default:
+        setState(() {
+          c.selectedId = null;
+          tool = Tool.values.byName(choice);
+        });
+    }
+  }
+
   // ------------------------------------------------------------------ UI
   @override
   Widget build(BuildContext context) {
@@ -307,10 +369,11 @@ class _EditorPageState extends State<EditorPage> {
         backgroundColor: kBg,
         appBar: AppBar(
           backgroundColor: kBg,
-          title: const Text('نگاره'),
+          title: const Text('ویرایشگر', maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
-            IconButton(onPressed: c.canUndo ? c.undo : null, icon: const Icon(Icons.undo)),
-            IconButton(onPressed: c.canRedo ? c.redo : null, icon: const Icon(Icons.redo)),
+            IconButton(tooltip: 'جادوی عکس', onPressed: _magic, icon: const Icon(Icons.auto_awesome, color: kGold)),
+            IconButton(tooltip: 'واگرد', onPressed: c.canUndo ? c.undo : null, icon: const Icon(Icons.undo)),
+            IconButton(tooltip: 'انجام دوباره', onPressed: c.canRedo ? c.redo : null, icon: const Icon(Icons.redo)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: FilledButton.icon(
@@ -335,6 +398,7 @@ class _EditorPageState extends State<EditorPage> {
                     repaintKey: _repaintKey,
                     exporting: exporting,
                     onEditText: _editText,
+                    onLayerActions: _layerActions,
                   ),
                 ),
               ),
@@ -345,34 +409,24 @@ class _EditorPageState extends State<EditorPage> {
             duration: const Duration(milliseconds: 200),
             child: Container(
               color: kSurface,
-              height: _panelHeight(sel),
+              height: _panelHeight(sel).clamp(0.0, MediaQuery.sizeOf(context).height * .32).toDouble(),
               child: _panel(sel),
             ),
           ),
-          Container(
-            color: kSurface,
-            child: SafeArea(
-              top: false,
-              child: SizedBox(
-                height: 70,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  children: [
-                    ToolButton(icon: Icons.auto_awesome, label: 'جادو', color: kGold, onTap: _magic),
-                    ToolButton(icon: Icons.title, label: 'متن', onTap: _addText),
-                    _t(Tool.template, Icons.dashboard_customize, 'قالب'),
-                    _t(Tool.icons, Icons.interests, 'آیکون'),
-                    _t(Tool.filter, Icons.photo_filter, 'فیلتر'),
-                    _t(Tool.adjust, Icons.tune, 'رنگ و نور'),
-                    ToolButton(icon: Icons.auto_fix_high, label: 'پاک‌کن', onTap: _openEraser),
-                    ToolButton(icon: Icons.person_outline, label: 'سوژه', onTap: _subjectTools),
-                    _t(Tool.canvas, Icons.crop, 'کادر'),
-                    _t(Tool.layers, Icons.layers, 'لایه‌ها'),
-                  ],
-                ),
-              ),
-            ),
+          DecoratedBox(
+            decoration: BoxDecoration(color: kSurface,
+              border: Border(top: BorderSide(color: kGold.withValues(alpha: .25)))),
+            child: SafeArea(top: false, child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(children: [
+                Expanded(child: ToolButton(icon: Icons.title, label: 'متن', onTap: _addText)),
+                Expanded(child: _t(Tool.template, Icons.dashboard_customize_outlined, 'قالب')),
+                Expanded(child: ToolButton(icon: Icons.image_outlined, label: 'عکس', onTap: _photoTools,
+                  active: sel == null && [Tool.canvas, Tool.filter, Tool.adjust].contains(tool))),
+                Expanded(child: _t(Tool.icons, Icons.interests_outlined, 'آیکون')),
+                Expanded(child: _t(Tool.layers, Icons.layers_outlined, 'لایه‌ها')),
+              ]),
+            )),
           ),
         ]),
       ),
@@ -420,7 +474,7 @@ class _EditorPageState extends State<EditorPage> {
       case Tool.icons:
         return IconsPanel(c);
       case Tool.filter:
-        return FilterPanel(c);
+        return SingleChildScrollView(child: FilterPanel(c));
       case Tool.adjust:
         return AdjustPanel(c);
       case Tool.canvas:
