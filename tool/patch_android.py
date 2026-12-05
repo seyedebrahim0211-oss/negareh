@@ -38,6 +38,25 @@ if "NEGAREH_KEYSTORE" not in g:
     )
     gradle.write_text(g, encoding="utf-8")
 
+# Some plugins (e.g. onnxruntime) compile against an old SDK; AndroidX now
+# requires compileSdk >= 34/36, so force it for every library module.
+root_gradle = root.parent / "build.gradle.kts"
+rg = root_gradle.read_text(encoding="utf-8")
+if "NEGAREH_COMPILE_SDK" not in rg:
+    force = '''// NEGAREH_COMPILE_SDK
+subprojects {
+    afterEvaluate {
+        extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)?.let {
+            if ((it.compileSdk ?: 0) < 36) it.compileSdk = 36
+        }
+    }
+}
+
+'''
+    i = rg.find("subprojects {")
+    rg = rg[:i] + force + rg[i:] if i >= 0 else rg + "\n" + force
+    root_gradle.write_text(rg, encoding="utf-8")
+
 (root / "proguard-rules.pro").write_text(
     "-keep class ai.onnxruntime.** { *; }\n"
     "-keep class com.google.mlkit.** { *; }\n"
